@@ -42,11 +42,11 @@ function rExTab(){
  var q=pf.q,muscle=pf.muscle;
  var used=getUsed(data.workouts);
  var allEx=allExercises();
- var filt=allEx.filter(function(e){return (muscle==='Todos'||e.m===muscle||(muscle==='Personalizado'&&e.custom))&&(!q||e.n.toLowerCase().indexOf(q.toLowerCase())>=0||e.m.toLowerCase().indexOf(q.toLowerCase())>=0);});
+ var filt=allEx.filter(e=>matchesExercise(e,muscle,q));
  var chips=MUSCLES.map(function(m){return '<button class="mch'+(muscle===m?' on':'')+'" onclick="setPF(\'muscle\',\''+m+'\')">'+m+'</button>';}).join('');
  var usedNames=used.map(function(x){return x.name;});
  filt.sort(function(a,b){var ua=usedNames.indexOf(a.n),ub=usedNames.indexOf(b.n);if(ua>=0&&ub>=0)return ua-ub;if(ua>=0)return -1;if(ub>=0)return 1;return a.n.localeCompare(b.n);});
- var dblist=filt.slice(0,40).map(function(e){
+ var dblist=filt.map(function(e){
   var u=used.filter(function(x){return x.name===e.n;})[0];
   var tipPrev=e.tip?e.tip.split('.')[0]+'.':'';
   return '<div class="dbi" onclick="st({exView:\''+e.n.replace(/'/g,"\\'")+'\'})">'+
@@ -70,10 +70,10 @@ function rExTab(){
   });
  }
  return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'+
-  '<div class="stitle">Ejercicios</div>'+
+  '<div class="ct">Catálogo · '+filt.length+'</div>'+
   '<button class="bp" onclick="oM(\'addCustomEx\')">'+IC.plus+' <span>Añadir</span></button>'+
   '</div>'+
-  '<input id="exs-search" class="ps" type="text" placeholder="🔍  Buscar ejercicio..." value="'+q+'" oninput="setPF(\'q\',this.value)"/>'+
+  '<input id="exs-search" class="ps" type="text" placeholder="🔍  Nombre, músculo o equipo" value="'+esc(q)+'" oninput="setPF(\'q\',this.value)"/>'+
   '<div class="mc">'+chips+'</div>'+
   (dblist||'<div class="empty"><p class="emtt">Sin resultados</p></div>')+myList;
 }

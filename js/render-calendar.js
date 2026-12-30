@@ -91,7 +91,7 @@ function rCal(workout){
   '<button class="bs" onclick="oM(\'applyTpl\')">'+IC.tpl+' <span>Plantilla</span></button>'+
   '<button class="bp" onclick="oM(\'picker\',{ctx:\'calendar\'})">'+IC.plus+'</button>'+
   '</div></div>'+
-  exH+
+  exH+summary(workout)+
   (function(){
    var tpl=templatesForDate(sel,S.data.templates||[]);
    if(!tpl.length||workout.length>0)return'';
@@ -136,7 +136,7 @@ function rExCard(ex){
    '<div style="display:flex; align-items:center; gap:10px;">'+
    '<div style="background:#0c320c; color:#4CAF50; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center;">'+IC.check+'</div>'+
    '<div>'+
-   '<div class="exn" style="color:#88b888; font-size:16px;">'+ex.name+'</div>'+
+   '<div class="exn" style="color:#88b888; font-size:16px;">'+esc(ex.name)+'</div>'+
    '<div style="font-size:11px; color:#558855; margin-top:1px;">'+ex.sets.length+' series completadas</div>'+
    '</div></div>'+
    '<div style="color:#558855;">'+IC.chevD+'</div>'+
@@ -144,32 +144,32 @@ function rExCard(ex){
  }
 
  var hist=getHist(ex.name,S.data.workouts);
- var allTimeRM=hist.length?Math.max.apply(null,hist.map(function(x){return x.rm;})):0;
+ hist=hist.filter(x=>x.date<S.sel);var allTimeRM=hist.length?Math.max.apply(null,hist.map(function(x){return x.rm;})):0;
  var lastRef=hist.length>=1?hist[hist.length-1]:null;
  var rows='';
  if(ex.sets.length>0){
-  rows+='<div class="sh" style="grid-template-columns:28px 1fr 1fr 28px 34px 30px"><span class="sl">Serie</span><span class="sl">KG</span><span class="sl">Reps</span><span class="sl" style="text-align:center" title="Dropset">↓</span><span class="sl" style="text-align:center">\u2713</span><span></span></div>';
+  rows+='<div class="sh" style="grid-template-columns:28px 1fr 1fr 28px 34px 30px"><span class="sl">Serie</span><span class="sl">KG</span><span class="sl">Reps / s</span><span class="sl" style="text-align:center" title="Dropset">↓</span><span class="sl" style="text-align:center">\u2713</span><span></span></div>';
   ex.sets.forEach(function(s,i){
    var thisRM=e1rm(s.weight||0,s.reps||1);
-   var isPR=s.done&&allTimeRM>0&&thisRM>=allTimeRM;
-   var sug=getProgressionSuggestion(ex.name,i,S.data.workouts);
+   var isPR=s.done&&!['Tiempo','Asistida'].includes(kind(s))&&allTimeRM>0&&thisRM>allTimeRM&&!s.dropSet&&!s.warmUp;
+   var sug=!s.done&&suggest(ex,i);
    var sugW=sug?sug.weight:0;
    var sugR=sug?sug.reps:0;
    var isDrop=!!s.dropSet;
    rows+='<div class="sr'+(s.done?' done':'')+(isDrop?' drop':'')+'" style="grid-template-columns:28px 1fr 1fr 28px 34px 30px">'+
-    '<span class="sn">'+(i+1)+(isDrop?'<span style="color:#00D084;font-size:9px;margin-left:1px">↓</span>':'')+'</span>'+
+    '<button type="button" class="sn edit-number" aria-label="Editar serie '+(i+1)+'" onclick="setEdit('+indexEx(ex)+','+i+')">'+(i+1)+(isDrop?'↓':'')+'</button>'+
     '<div style="position:relative">'+
     '<input class="set-inp" id="sw-'+ex.id+'-'+i+'" type="text" inputmode="decimal" value="'+(s.weight||0)+'"'+(sug?' placeholder="'+sugW+'"':'')+' onfocus="caretEnd(this)" onchange="updateSetW(\''+ex.id+'\','+i+',this.value)"/>'+
     (isPR?'<span class="pr-badge" style="position:absolute;top:-6px;right:-2px;z-index:1">PR</span>':'')+
     '</div>'+
     '<div style="position:relative">'+
     '<input class="set-inp" id="sr-'+ex.id+'-'+i+'" type="number" inputmode="numeric" min="0" value="'+(s.reps||0)+'"'+(sug?' placeholder="'+sugR+'"':'')+' onfocus="caretEnd(this)" onchange="updateSetR(\''+ex.id+'\','+i+',this.value)"/>'+
-    (sug?'<button class="sug-chip sug-'+sug.type+'" onclick="applySuggestion(\''+ex.id+'\','+i+','+sug.weight+','+sug.reps+')" title="'+sug.reason+' · Click para aplicar"><span class="sug-arr">'+(sug.type==='weight_up'?'🔼':'⬆')+'</span><span class="sug-num">'+sugW+'×'+sugR+'</span></button>':'')+
+    (sug?'<button class="sug-chip sug-'+sug.type+'" onclick="applySuggestion(\''+ex.id+'\','+i+','+sug.weight+','+sug.reps+')" title="'+sug.reason+' · Click para aplicar"><span class="sug-arr">'+(sug.type==='weight_up'?'↑':sug.type==='down'?'↓':'→')+'</span><span class="sug-num">'+sugW+'×'+sugR+'</span></button>':'')+
     '</div>'+
     '<button class="drop-btn'+(isDrop?' on':'')+'" onclick="event.stopPropagation();togDropSet(\''+ex.id+'\','+i+')" title="'+(isDrop?'Quitar dropset':'Marcar como dropset')+'">'+(isDrop?'↓':'·')+'</button>'+
     '<button class="ck'+(s.done?' done':'')+'" onclick="togSet(\''+ex.id+'\','+i+')">'+(s.done?IC.check:'')+'</button>'+
     '<button class="bism" style="color:#FF3B3B;padding:3px" onclick="event.stopPropagation();removeSetFromEx(\''+ex.id+'\','+i+')">'+IC.trash+'</button>'+
-    '</div>';
+    '</div>'+setDetails(ex,i);
   });
  }
  var lastRefH=lastRef&&ex.sets.length>0?'<div style="font-size:10px;color:#3a3a3a;padding:5px 0;border-top:1px solid #1a1a1a;margin-top:6px">\u21ba \xdaltima sesi\xf3n: '+lastRef.w+'kg \xd7 '+lastRef.r+' reps (1RM ~'+lastRef.rm+'kg)</div>':'';
@@ -183,13 +183,13 @@ function rExCard(ex){
   '</div>';
  return '<div class="exc">'+
   '<div class="exch">'+
-  '<div style="flex:1"><div class="exn">'+ex.name+'</div>'+
+  '<div style="flex:1"><div class="exn">'+esc(ex.name)+'</div>'+
   (allTimeRM>0?'<div style="margin-top:2px;"><span style="font-size:10px;color:#555">1RM: '+allTimeRM+'kg</span></div>':'')+
   '</div>'+
   topBtns+
   '</div>'+
   (ex.sets.length>0?'<div class="pb"><div class="pf" style="width:'+prog+'%"></div></div>':'')+
-  rows+lastRefH+
+  coachHead(ex)+rows+
   addSetBtn+
   '</div>';
 }

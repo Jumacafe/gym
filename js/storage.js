@@ -1,9 +1,9 @@
 // ══ STORAGE ══
 var SK='ironlog_v7';
 function ld(){try{var r=localStorage.getItem(SK);if(!r)return null;var p=JSON.parse(r);return isOldFormat(p)?p:unpack(p);}catch(e){console.error('ld error',e);return null;}}
-function sv(d){try{localStorage.setItem(SK,JSON.stringify(pack(d)));}catch(e){console.error('sv error',e);}}
+function sv(d){try{localStorage.setItem(SK,JSON.stringify(pack(d)));}catch(e){console.error(e);alert('No se pudo guardar. Exportá tus datos antes de cerrar.');}}
 function uid(){return Math.random().toString(36).slice(2,9);}
-function dk(d){return d.toISOString().split('T')[0];}
+function dk(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function getDIM(y,m){return new Date(y,m+1,0).getDate();}
 function getFDW(y,m){var d=new Date(y,m,1).getDay();return d===0?6:d-1;}
 function fmtD(s){var d=new Date(s+'T12:00:00');return d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});}
@@ -43,7 +43,7 @@ function packSet(s,count){
  if(s.warmUp)arr.push('w');
  if(typeof s.rir==='number'&&s.rir>=0)arr.push(s.rir);
  if(s.dropSet)arr.push('D');
- return arr;
+ if(s.meta)arr.push(s.meta);return arr;
 }
 
 // Unpack a set tuple/object back to long form
@@ -54,7 +54,7 @@ function unpackSet(x){
   // Position 3 is count, but if it's just 1 we don't add it to long form
   if(typeof x[3]==='number'&&x[3]>1)s.c=x[3];
   for(var i=4;i<x.length;i++){
-   if(x[i]==='w')s.warmUp=true;
+   if(x[i]&&typeof x[i]==='object')s.meta=x[i];else if(x[i]==='w')s.warmUp=true;
    else if(x[i]==='D')s.dropSet=true;
    else if(typeof x[i]==='number')s.rir=x[i];
   }
@@ -71,7 +71,7 @@ function pack(data){
  if(isCompactFormat(data))return data;
  var c={};
  // Scalars/objects passthrough (they're small)
- ['workoutTimes','workoutNotes','goals','reminders','settings','dismissedRoutinePrompts','injuries','mmcRatings','stagnationDismissed','googleAuth','lastBackupDate'].forEach(function(k){
+ ['studio','workoutTimes','workoutNotes','goals','reminders','settings','dismissedRoutinePrompts','injuries','mmcRatings','stagnationDismissed','googleAuth','lastBackupDate'].forEach(function(k){
   c[k]=data[k]||(k==='workoutTimes'||k==='workoutNotes'||k==='dismissedRoutinePrompts'?{}:k==='injuries'||k==='mmcRatings'||k==='stagnationDismissed'?{}:null);
  });
  if(c.reminders&&c.reminders.streakNudges===undefined)c.reminders.streakNudges={};
@@ -98,14 +98,14 @@ function pack(data){
      rle.push(cur);
     }
    }
-   var cEx={d:dbNum,s:rle};
+   var cEx={d:dbNum,s:rle,raw:ex.dbId};
    if(ex.id)cEx.i=ex.id;
    // Preserve user's custom name if it differs from DB
    var dbInfo=lookupExercise('e'+dbNum);
-   if(dbInfo && ex.name && ex.name!==dbInfo.n){
+   if(ex.name && (!dbInfo||ex.name!==dbInfo.n)){
     cEx.n=ex.name;
    }
-   if(dbInfo && ex.muscle && ex.muscle!==dbInfo.m){
+   if(ex.muscle && (!dbInfo||ex.muscle!==dbInfo.m)){
     cEx.m=ex.muscle;
    }
    return cEx;
@@ -127,17 +127,7 @@ function pack(data){
     var sets=(ex.sets||[]).map(function(s){
      return [s.weight||0,s.reps||0];
     });
-    var rle=[];
-    for(var i=0;i<sets.length;i++){
-     var cur=sets[i];
-     var last=rle[rle.length-1];
-     if(last&&last[0]===cur[0]&&last[1]===cur[1]){
-      last.c=(last.c||1)+1;
-     } else {
-      rle.push(cur);
-     }
-    }
-    var cEx={d:dbNum,s:rle};
+    var cEx={d:dbNum,s:sets,raw:ex.dbId,n:ex.name,m:ex.muscle};
     return cEx;
    }),
    y:t.days||[],
@@ -163,8 +153,8 @@ function setsEqual(a,b){
  // Compare optional flags at positions 4+ (warmUp, rir)
  var maxLen=Math.max(a.length,b.length);
  for(var i=4;i<maxLen;i++){
-  var av=a[i]!==undefined?a[i]:0;
-  var bv=b[i]!==undefined?b[i]:0;
+  var av=a[i]!==undefined?a[i]:null;
+  var bv=b[i]!==undefined?b[i]:null;
   if(av!==bv)return false;
  }
  return true;
@@ -178,7 +168,7 @@ function unpack(c){
  if(isOldFormat(c))return c;
  var out={};
  // Scalars passthrough
- ['workoutTimes','workoutNotes','goals','reminders','settings','dismissedRoutinePrompts','injuries','mmcRatings','stagnationDismissed','googleAuth','lastBackupDate'].forEach(function(k){
+ ['studio','workoutTimes','workoutNotes','goals','reminders','settings','dismissedRoutinePrompts','injuries','mmcRatings','stagnationDismissed','googleAuth','lastBackupDate'].forEach(function(k){
   out[k]=c[k]!==undefined?c[k]:null;
  });
  if(out.reminders&&out.reminders.streakNudges===undefined)out.reminders.streakNudges={};
@@ -188,7 +178,7 @@ function unpack(c){
   var exs=c.workouts[date];
   if(!Array.isArray(exs))return;
   w[date]=exs.map(function(ce){
-   var dbId='e'+(ce.d||0);
+   var dbId=ce.raw||'e'+(ce.d||0);
    var info=lookupExercise(dbId);
    var sets=(ce.s||[]).map(unpackSet).filter(Boolean);
    // Expand RLE c>1 into individual sets
@@ -222,7 +212,7 @@ function unpack(c){
    color:t.c,
    exCount:t.xc,
    exercises:(t.x||[]).map(function(ce){
-    var dbId='e'+(ce.d||0);
+    var dbId=ce.raw||'e'+(ce.d||0);
     var info=lookupExercise(dbId);
     var sets=(ce.s||[]).map(function(s){
      if(Array.isArray(s)&&s.c&&s.c>1){
@@ -233,8 +223,8 @@ function unpack(c){
      return [{weight:s[0]||0,reps:s[1]||0}];
     }).flat();
     return {
-     name:info?info.n:'Ejercicio '+dbId,
-     muscle:info?info.m:'',
+     name:ce.n||(info?info.n:'Ejercicio '+dbId),
+     muscle:ce.m||(info?info.m:''),
      dbId:dbId,
      sets:sets
     };
@@ -265,12 +255,12 @@ function lookupExercise(dbId){
 }
 
 function defaultData(){
- return {workouts:{},workoutTimes:{},templates:[],customExercises:[],bodyWeight:[],workoutNotes:{},goals:{weeklySessions:4,customGoals:[]},reminders:{enabled:false,days:[0,1,2,3,4],time:'18:00',streakNudges:{},streakHour:20},settings:{weightUnit:'kg'},dismissedRoutinePrompts:{},injuries:[],mmcRatings:{},stagnationDismissed:{},googleAuth:null,lastBackupDate:null};
+ return {workouts:{},workoutTimes:{},templates:[],customExercises:[],bodyWeight:[],workoutNotes:{},goals:{weeklySessions:5,customGoals:[]},reminders:{enabled:false,days:[0,1,2,3,4],time:'18:00',streakNudges:{},streakHour:20},settings:{weightUnit:'kg'},dismissedRoutinePrompts:{},injuries:[],mmcRatings:{},stagnationDismissed:{},googleAuth:null,lastBackupDate:null};
 }
 
 // ══ STATE ══
 var S={
- data:null,restTimer:null,
+ data:null,
  tab:'calendar',sel:dk(new Date()),
  cal:{y:new Date().getFullYear(),m:new Date().getMonth()},
  modal:null,exView:null,
@@ -290,7 +280,7 @@ var S={
   if(!S.data.bodyWeight)S.data.bodyWeight=[];
   if(!S.data.workoutNotes)S.data.workoutNotes={};
   if(!S.data.workoutTimes)S.data.workoutTimes={};
-  if(!S.data.goals)S.data.goals={weeklySessions:4,customGoals:[]};
+  if(!S.data.goals)S.data.goals={weeklySessions:5,customGoals:[]};
   if(!S.data.goals.customGoals)S.data.goals.customGoals=[];
   if(!S.data.reminders)S.data.reminders={enabled:false,days:[0,1,2,3,4],time:'18:00',streakNudges:{},streakHour:20};
  if(S.data.reminders.streakNudges===undefined)S.data.reminders.streakNudges={};

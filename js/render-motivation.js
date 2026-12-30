@@ -25,7 +25,7 @@ function rMotivation(){
    '</div><div class="ach-grid">'+rows+'</div></div>';
  }).join('');
  var goals=data.goals||{};
- return '<div class="stitle">Metas</div>'+
+ return ''+
   '<div class="stitle" style="font-size:16px;margin-bottom:8px;margin-top:4px">🏆 Logros <span style="font-size:12px;color:#555;font-family:\'Barlow\',sans-serif;font-weight:400">'+unlockedCount+'/'+ACHIEVEMENTS.length+' desbloqueados</span></div>'+
   '<div style="background:#141414;border-radius:12px;padding:12px;border:1px solid #1e1e1e;margin-bottom:14px">'+
   '<div style="flex:1;height:8px;background:#111;border-radius:4px"><div style="height:100%;background:linear-gradient(90deg,#FF3B3B,#FFD700);border-radius:4px;width:'+Math.round(unlockedCount/ACHIEVEMENTS.length*100)+'%"></div></div>'+

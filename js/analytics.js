@@ -44,10 +44,10 @@ function getHist(name,w){
  Object.keys(w).sort().forEach(function(date){
   (w[date]||[]).forEach(function(ex){
    if(ex.name===name&&ex.sets&&ex.sets.length){
-    var doneSets=ex.sets.filter(function(s){return s.done;});
+    var doneSets=ex.sets.filter(strengthSet);
     if(!doneSets.length)return;
     var best=doneSets.reduce(function(b,s){var rm=e1rm(s.weight||0,s.reps||1);return rm>b.rm?{w:s.weight||0,r:s.reps||0,rm:rm}:b},{w:0,r:0,rm:0});
-    var vol=doneSets.reduce(function(a,s){return a+(s.weight||0)*(s.reps||0);},0);
+    var vol=volume(doneSets,configFor(ex));
     h.push({date:date,w:best.w,r:best.r,rm:best.rm,vol:vol,sets:doneSets.length});
    }
   });
@@ -59,7 +59,7 @@ function getLastSets(name,w){
  Object.keys(w).sort().forEach(function(date){
   (w[date]||[]).forEach(function(ex){
    if(ex.name===name&&ex.sets&&ex.sets.length){
-    var doneSets=ex.sets.filter(function(s){return s.done;});
+    var doneSets=ex.sets.filter(strengthSet);
     if(!doneSets.length)return;
     if(!lastDate||date>lastDate){lastDate=date;lastSets=doneSets;}
    }
@@ -71,7 +71,7 @@ function getUsed(w){
  var map={};
  Object.keys(w).forEach(function(d){
   (w[d]||[]).forEach(function(ex){
-   var doneSets=(ex.sets||[]).filter(function(s){return s.done;});
+   var doneSets=(ex.sets||[]).filter(strengthSet);
    if(!doneSets.length)return;
    if(!map[ex.name])map[ex.name]={name:ex.name,muscle:ex.muscle||'',count:0,best:{w:0,r:0,rm:0}};
    map[ex.name].count++;
@@ -135,7 +135,7 @@ function getSmartSuggestion(name, setIndex, workouts){
 
 // ══ INTELLIGENT PROGRESSION (doble progresión) ══
 // Rango de reps por defecto (hipertrofia). Subir peso solo al alcanzar el tope.
-var REP_RANGE={min:8,max:12};
+
 
 // Incremento de peso (kg) por ejercicio cuando se llega al tope del rango.
 // Valores conservadores (parte baja del rango que da la guía) — "son referencias, no obligaciones"
@@ -245,59 +245,6 @@ function generateWarmups(workingWeight, exerciseName){
  });
 }
 
-// Sugerencia de progresión inteligente para el set `setIndex` de un ejercicio.
-// Busca la última sesión con sets HECHOS (cualquier fecha, no solo 7 días) y aplica
-// progresión doble: misma carga → +1 rep → tope del rango → +peso → volver al piso del rango.
-function getProgressionSuggestion(name, setIndex, workouts){
- if(!workouts||!name)return null;
- var todayKey=dk(new Date());
- var dates=Object.keys(workouts).filter(function(d){
-  if(d===todayKey)return false; // no sugerirte tus propios sets de hoy
-  if(!workouts[d]||!workouts[d].length)return false;
-  return workouts[d].some(function(ex){return ex.name===name;});
- }).sort(); // asc
-
- // Buscar la sesión más reciente que tenga sets HECHOS para este ejercicio
- var lastSets=null;
- for(var i=dates.length-1;i>=0;i--){
-  var ex=(workouts[dates[i]]||[]).find(function(e){return e.name===name;});
-  if(!ex)continue;
-  var done=(ex.sets||[]).filter(function(s){return s.done;});
-  if(done.length>0){lastSets=done;break;}
- }
- if(!lastSets||!lastSets[setIndex])return null;
- var last=lastSets[setIndex];
- if(!last.weight||last.weight<=0)return null;
- var inc=getIncrement(name);
- var min=REP_RANGE.min,max=REP_RANGE.max;
-
- if(last.reps>=max){
-  // Tope del rango → subimos peso, volvemos al piso
-  return {
-   weight:round05(last.weight+inc),
-   reps:min,
-   type:'weight_up',
-   reason:'Llegaste a '+max+' reps en tu última sesión → toca subir peso (+'+inc+'kg). Volvés al piso del rango ('+min+') para construir de nuevo.'
-  };
- } else if(last.reps>=min){
-  // Dentro del rango → mismo peso, +1 rep
-  return {
-   weight:last.weight,
-   reps:Math.min(last.reps+1,max),
-   type:'reps_up',
-   reason:'Mismo peso ('+last.weight+'kg). Intentá +1 rep (última vez hiciste '+last.reps+', meta: '+(last.reps+1)+').'
-  };
- } else {
-  // Por debajo del rango → mismo peso, +1 rep hasta llegar al piso
-  return {
-   weight:last.weight,
-   reps:Math.min(last.reps+1,min),
-   type:'reps_up',
-   reason:'Por debajo del rango ('+min+'-'+max+'). Construyendo reps hasta '+min+' con '+last.weight+'kg antes de plantear subir peso.'
-  };
- }
-}
-
 // ══ GYM TIME STATS ══
 // Devuelve la duración de una sesión en minutos (0 si no hay datos)
 function sessionDurationMin(dateKey,wt){
@@ -368,7 +315,7 @@ function monthlySummary(workouts, yearMonth, workoutTimes){
  var byEx={};
  sessions.forEach(function(date,idx){
   (workouts[date]||[]).forEach(function(ex){
-   var doneSets=(ex.sets||[]).filter(function(s){return s.done&&!s.warmUp;});
+   var doneSets=(ex.sets||[]).filter(strengthSet);
    if(!doneSets.length)return;
    var best=doneSets.reduce(function(b,s){
     var rm=e1rm(s.weight||0,s.reps||1);
@@ -390,7 +337,7 @@ function monthlySummary(workouts, yearMonth, workoutTimes){
  },0);
  var totalVolume=sessions.reduce(function(a,d){
   return a+(workouts[d]||[]).reduce(function(b,ex){
-   return b+(ex.sets||[]).filter(function(s){return s.done&&!s.warmUp;}).reduce(function(c,s){return c+(s.weight||0)*(s.reps||0);},0);
+   return b+volume((ex.sets||[]).filter(valid),configFor(ex));
   },0);
  },0);
  var totalMinutes=sessions.reduce(function(a,d){
@@ -480,7 +427,7 @@ function weeklyVolumeByMuscle(workouts,days){
    var m=ex.muscle||'Otro';
    if(!counts[m])counts[m]={sets:0,hardSets:0};
    (ex.sets||[]).forEach(function(s){
-    if(!s.done||s.warmUp)return;
+    if(!valid(s))return;
     counts[m].sets++;
     counts[m].hardSets+=rirFactor(s.rir);
    });
@@ -517,7 +464,7 @@ function getStagnantExercises(workouts, weeks){
  dateKeys.forEach(function(dateKey){
   (workouts[dateKey]||[]).forEach(function(ex){
    if(!ex.name)return;
-   var done=(ex.sets||[]).filter(function(s){return s.done&&!s.warmUp;});
+   var done=(ex.sets||[]).filter(strengthSet);
    if(!done.length)return;
    if(!byExName[ex.name])byExName[ex.name]=[];
    // Mejor set de la sesión (por 1RM estimado)
@@ -589,7 +536,7 @@ function genRecs(data){
  var tips=[];
  var last30=dates.filter(function(d){return (new Date()-new Date(d+'T12:00:00'))/86400000<=30;}).length;
  if(last30<8)tips.push({ic:'📅',ti:'Frecuencia baja',tx:'Solo '+last30+' entrenos en 30 dias. Para hipertrofia optima apunta a 3-5 sesiones por semana.'});
- else if(last30>=24)tips.push({ic:'😴',ti:'Posible sobreentrenamiento',tx:last30+' entrenos en 30 dias es mucho. El musculo crece durante el descanso.'});
+ else if(last30>=24)tips.push({ic:'😴',ti:'Posible sobreentrenamiento',tx:last30+' entrenos en 30 dias es mucho.'});
  else tips.push({ic:'✅',ti:'Frecuencia optima',tx:last30+' entrenos en 30 dias. Estas en la zona ideal. Mantente constante.'});
  var md=muscDist(w);
  if(!md['Piernas']&&dates.length>5)tips.push({ic:'🦵',ti:'No olvides las piernas',tx:'Las piernas son el 70% de tu masa muscular. Squat y peso muerto son fundamentales.'});

@@ -19,7 +19,7 @@ var RECOVERY_HALFLIFE={
 };
 
 // Lista de músculos que mostramos en el heat map (mismo orden siempre).
-var RECOVERY_MUSCLES=['Pecho','Espalda','Hombros','Biceps','Triceps','Piernas','Gluteos','Pantorrillas','Core'];
+var RECOVERY_MUSCLES=['Pecho','Espalda','Hombros','Biceps','Triceps','Antebrazos','Piernas','Gluteos','Pantorrillas','Core'];
 
 // Calcula la fatiga instantánea de un set efectivo.
 // Heurística: 1 base + 0.0008 × (peso × reps). Una serie de banca 80kg×8 = 1 + 0.5 ≈ 1.5.

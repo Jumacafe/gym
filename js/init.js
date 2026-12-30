@@ -2,8 +2,8 @@
 (function(){
  var path=(location.pathname.split('/').pop()||'index.html').toLowerCase();
  var pageMap={
-  '': 'calendar',
-  'index.html':'calendar',
+  '': 'home',
+  'index.html':'home',
   'entreno.html':'calendar',
   'ejercicios.html':'exercises',
   'progreso.html':'progress',
@@ -18,7 +18,7 @@
   'logros.html':'IronLog · Logros',
   'configuracion.html':'IronLog · Configuración'
  };
- if(pageMap[path]) S.tab=pageMap[path];
+ S.tab=pageMap[path]||'home';
  if(titleMap[path]) document.title=titleMap[path];
  render();
  var appEl=document.getElementById('app');if(appEl)appEl.removeAttribute('aria-busy');
@@ -32,4 +32,10 @@
  });
 })();
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+if(location.protocol!=='file:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+if(!GOOGLE_CLIENT_ID.startsWith('REEMPLAZAR')&&navigator.onLine){
+ const authScript=document.createElement('script')
+ authScript.src='https://accounts.google.com/gsi/client'
+ authScript.onload=()=>initGoogleAuth()
+ document.head.append(authScript)
+}

@@ -9,7 +9,6 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @keyframes badgePop{0%{transform:scale(.5);opacity:0}80%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
-@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 @keyframes streakGlow{0%,100%{text-shadow:0 0 20px rgba(255,59,59,.25)}50%{text-shadow:0 0 35px rgba(255,59,59,.45)}}
 #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #app[aria-busy="true"]{min-height:100dvh}
@@ -169,8 +168,6 @@ input[type=text]:focus{border-color:#FF3B3B}
 .empty{background:#101010;border-radius:14px;padding:28px 18px;text-align:center;border:1px dashed #1d1d1d;margin-top:6px}
 .emtt{color:#383838;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;margin:0 0 5px}
 .emts{color:#2a2a2a;font-size:12px;margin:0}
-/* TIMERS & TOAST */
-.rest-timer{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#091320;border:1px solid #152d4a;color:#4FC3F7;padding:10px 20px;border-radius:40px;font-size:14px;font-weight:700;z-index:500;display:flex;align-items:center;gap:10px;white-space:nowrap;animation:toastIn .22s ease;box-shadow:0 4px 24px rgba(0,0,0,.9)}
 .pr-badge{background:#332500;border:1px solid #FFD700;color:#FFD700;font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;margin-left:4px;text-transform:uppercase;letter-spacing:.5px;animation:badgePop .3s ease}
 .notes-area{width:100%;background:#181818;border:1px solid #222;border-radius:9px;padding:10px 13px;color:#e0e0e0;font-size:13px;font-family:'Barlow',sans-serif;outline:none;resize:none;min-height:60px;margin-bottom:10px;transition:border-color .2s}
 .notes-area:focus{border-color:#333}
@@ -203,14 +200,6 @@ input[type=text]:focus{border-color:#FF3B3B}
 .tgl.on::after{transform:translateX(18px)}
 /* MISC */
 .custom-badge{font-size:9px;padding:1px 6px;border-radius:10px;background:#10102a;border:1px solid #242450;color:#7B68EE;margin-left:6px;font-weight:700}
-.timer-modal-display{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:56px;color:#FF3B3B;text-align:center;margin:30px 0 20px;letter-spacing:2px;animation:timerPulse 1s ease-in-out infinite}
-.timer-input-group{display:flex;gap:12px;align-items:center;margin:12px 0}
-.timer-input-group input{width:70px;padding:10px;background:#181818;border:1px solid #222;border-radius:7px;color:#e0e0e0;text-align:center;font-weight:600;font-size:16px}
-.timer-buttons{display:flex;gap:8px;margin-top:20px}
-.timer-buttons button{flex:1;padding:12px;border-radius:9px;border:none;font-weight:700;font-family:'Barlow',sans-serif;cursor:pointer;transition:opacity .2s}
-.timer-start{background:#FF3B3B;color:#fff}
-.timer-pause{background:#1e1e1e;color:#888}
-.timer-stop{background:#111;color:#444}
 /* PROGRESS SPECIFICS */
 .streak-hero{background:linear-gradient(135deg,#160404 0%,#0f0303 55%,#0d0d0d 100%);border:1px solid #241010;border-radius:18px;padding:20px;margin-bottom:14px;overflow:hidden;position:relative}
 .streak-hero::before{content:'';position:absolute;top:-50px;right:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(255,59,59,.06) 0%,transparent 70%);pointer-events:none}

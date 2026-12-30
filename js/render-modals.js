@@ -4,11 +4,11 @@ function rModal(modal){
  if(modal.type==='picker'){
   var q=S.pf.q,muscle=S.pf.muscle;
   var allEx=allExercises();
-  var filt=allEx.filter(function(e){return(muscle==='Todos'||e.m===muscle)&&(!q||e.n.toLowerCase().indexOf(q.toLowerCase())>=0||e.m.toLowerCase().indexOf(q.toLowerCase())>=0);});
+  var filt=allEx.filter(e=>matchesExercise(e,muscle,q));
   var chips=MUSCLES.map(function(m){return '<button class="mch'+(muscle===m?' on':'')+'" onclick="setPF(\'muscle\',\''+m+'\')">'+m+'</button>';}).join('');
-  var items=filt.slice(0,50).map(function(e){return '<div class="eli" onclick="pickEx(\''+e.id+'\',\''+e.n.replace(/'/g,"\\'").replace(/"/g,'&quot;')+'\',\''+e.m+'\')"><div class="elix">'+e.i+'</div><div><div class="eln">'+e.n+(e.custom?'<span class="custom-badge">Custom</span>':'')+'</div><div class="els">'+e.m+' · '+e.q+'</div></div></div>';}).join('');
-  title='Elegir Ejercicio';
-  body='<input id="picker-search" class="ps" type="text" placeholder="🔍  Buscar..." value="'+q+'" oninput="setPF(\'q\',this.value)"/>'+
+  var items=filt.map(function(e){return '<div class="eli" onclick="pickEx(\''+e.id+'\',\''+e.n.replace(/'/g,"\\'").replace(/"/g,'&quot;')+'\',\''+e.m+'\')"><div class="elix">'+e.i+'</div><div><div class="eln">'+e.n+(e.custom?'<span class="custom-badge">Custom</span>':'')+'</div><div class="els">'+e.m+' · '+e.q+'</div></div></div>';}).join('');
+  title='Elegir ejercicio · '+filt.length;
+  body='<input id="picker-search" class="ps" type="text" placeholder="Nombre, músculo o equipo" value="'+esc(q)+'" oninput="setPF(\'q\',this.value)"/>'+
    '<div class="mc">'+chips+'</div><div class="el">'+(items||'<p style="color:#444;text-align:center;padding:16px">Sin resultados</p>')+'</div>';
  }
  if(modal.type==='editTplEx'){

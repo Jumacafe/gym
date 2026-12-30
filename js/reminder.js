@@ -75,4 +75,3 @@ window.checkStreakReminder=function(now,today){
   });
  }catch(e){console.error('checkStreakReminder',e);}
 };
-

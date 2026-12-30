@@ -1,40 +1,9 @@
-# IronLog mejorado
+# IronLog
 
-Versión más modular para GitHub Pages y iPhone.
+Para actualizar GitHub Pages, copiá el contenido de gym-main a la raíz del repositorio, incluida la carpeta .github. Antes de actualizar, exportá una copia desde Ajustes. Usá el mismo dominio y navegador para conservar los datos locales. Las fotos se guardan por separado.
 
-## Qué cambia
-- La parte visual queda separada en archivos más pequeños.
-- Las acciones se dividen por bloques.
-- Se mantiene el comportamiento general de la app.
+Abrí el sitio con conexión la primera vez. En Safari, usá Compartir → Añadir a pantalla de inicio. La navegación sin conexión requiere HTTPS o localhost.
 
-## Estructura
-- `index.html`
-- `entreno.html`
-- `ejercicios.html`
-- `progreso.html`
-- `logros.html`
-- `configuracion.html`
+En Inicio y Nutrición podés activar el balance semanal. Se ignoran días en blanco y se pueden excluir días incompletos. La compensación está limitada al menor valor entre 200 kcal y el 10 % de la meta diaria. Las submetas se editan desde Inicio o Mi físico.
 
-## JavaScript
-- `js/data.js`
-- `js/storage.js`
-- `js/analytics.js`
-- `js/charts.js`
-- `js/icons.js`
-- `js/render-modals.js`
-- `js/render-calendar.js`
-- `js/render-exercises.js`
-- `js/render-progress.js`
-- `js/render-motivation.js`
-- `js/render-config.js`
-- `js/render-shell.js`
-- `js/actions-nav.js`
-- `js/actions-templates.js`
-- `js/actions-workout.js`
-- `js/actions-settings.js`
-- `js/reminder.js`
-- `js/timer.js`
-- `js/init.js`
-
-## Uso
-Sube todo a la raíz de GitHub Pages y abre la web en Safari. Después usa **Compartir → Añadir a pantalla de inicio**.
+Para probar localmente ejecutá python3 -m http.server 8000 y abrí http://localhost:8000/. Después de modificar archivos ejecutá python3 build_cache.py para regenerar la caché. Las pruebas con datos simulados se ejecutan con node tests/run.cjs y node tests/offline.cjs.

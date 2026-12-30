@@ -25,4 +25,3 @@ function svgBar(bars,W,H,clr){
  }).join('');
  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+rects+'</svg>';
 }
-

@@ -16,26 +16,9 @@ if (_activeEl && _activeEl.id &&
 }
 var _contentEl = app.querySelector('.content');
 var _savedScroll = _contentEl ? _contentEl.scrollTop : 0;
- _cachedStreak=calcStreak(data.workouts);
+ _cachedStreak=calcStreak(Object.fromEntries(Object.entries(data.workouts).filter(([k,w])=>k<=today()&&w.some(e=>e.sets.some(s=>s.done)))));
  app.innerHTML=
-  '<div class="hdr"><div><div class="logo">IRON<span>LOG</span></div><div class="logo-sub">Gym Tracker</div></div>'+
-  '<div class="hdr-right">'+
-  '<div class="sbadge" onclick="gT(\'motivation\')">🔥 '+_cachedStreak+' día'+(_cachedStreak!==1?'s':'')+'</div></div></div>'+
-  '<div class="content">'+( 
-   tab==='calendar'?rCal(workout):
-   tab==='exercises'?rExTab():
-   tab==='progress'?rProg():
-   tab==='motivation'?rMotivation():
-   tab==='config'?rConfig():
-   rCal(workout)
-  )+'</div>'+
-  '<nav class="nav">'+
-  '<button class="nb '+(tab==='calendar'?'on':'')+' " onclick="gT(\'calendar\')">'+IC.cal+'<span class="nl">Entreno</span></button>'+
-  '<button class="nb '+(tab==='exercises'?'on':'')+' " onclick="gT(\'exercises\')">'+IC.exs+'<span class="nl">Ejercicios</span></button>'+
-  '<button class="nb '+(tab==='progress'?'on':'')+' " onclick="gT(\'progress\')">'+IC.stat+'<span class="nl">Progreso</span></button>'+
-  '<button class="nb '+(tab==='motivation'?'on':'')+' " onclick="gT(\'motivation\')">'+IC.mot+'<span class="nl">Metas</span></button>'+
-  '<button class="nb '+(tab==='config'?'on':'')+' " onclick="gT(\'config\')">'+IC.gear+'<span class="nl">Config</span></button>'+
-  '</nav>'+(modal?rModal(modal):'')+(toast?'<div class="toast">'+toast+'</div>':'');
+  studioHeader()+ '<div class="content">'+studioContent(tab,workout)+'</div>'+studioNav(tab)+(modal?rModal(modal):'')+(toast?'<div class="toast">'+toast+'</div>':'');
   var _newContent = app.querySelector('.content');
 if (_newContent && _savedScroll > 0) {
   _newContent.scrollTop = _savedScroll;

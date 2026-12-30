@@ -33,7 +33,8 @@ window.togSet=function(exId,idx){
    if(i!==idx)return s;
    var newDone=!s.done;
    toggledOn=newDone;
-   if(newDone&&ex.name){
+   if(newDone&&s.reps<1){tst('Ingresá repeticiones o segundos');toggledOn=false;return s;}
+   if(newDone&&ex.name&&regular(s)&&!["Tiempo","Asistida"].includes(kind(s))){
     var hist=getHist(ex.name,S.data.workouts);
     var prevBestRM=hist.length?Math.max.apply(null,hist.map(function(x){return x.rm;})):0;
     var thisRM=e1rm(s.weight||0,s.reps||1);
@@ -69,6 +70,7 @@ window.togAllSets=function(exId){
  haptic(20);
  d.workouts[S.sel]=(d.workouts[S.sel]||[]).map(function(ex){
   if(ex.id!==exId)return ex;
+  if(ex.sets.some(s=>s.reps<1)){tst('Completá todas las repeticiones');return ex;}
   var allDone=ex.sets.every(function(s){return s.done;});
   var newDoneState = !allDone;
   toggledOn=newDoneState;
@@ -128,7 +130,7 @@ window.togDropSet=function(exId,idx){
   if(ex.id!==exId)return ex;
   var sets=ex.sets.map(function(s,i){
    if(i!==idx)return s;
-   return Object.assign({},s,{dropSet:!s.dropSet});
+   return Object.assign({},s,{dropSet:!s.dropSet,warmUp:false,meta:{...s.meta,kind:s.dropSet?"Normal":"Dropset"}});
   });
   return Object.assign({},ex,{sets:sets});
  });
@@ -194,31 +196,17 @@ window.bulkKg=function(exId){
  });
  st({data:d});tst((kg>0?'+':'')+kg+'kg aplicado');
 };
-window.updateSetW=function(exId,idx,val){
- var d=cd();
- d.workouts[S.sel]=(d.workouts[S.sel]||[]).map(function(ex){
-  if(ex.id!==exId)return ex;
-  var sets=ex.sets.map(function(s,i){
-   if(i!==idx)return s;
-   return Object.assign({},s,{weight:parseFloat(String(val).replace(',','.'))||0});
-  });
-  return Object.assign({},ex,{sets:sets});
- });
- st({data:d});
-};
-
-window.updateSetR=function(exId,idx,val){
- var d=cd();
- d.workouts[S.sel]=(d.workouts[S.sel]||[]).map(function(ex){
-  if(ex.id!==exId)return ex;
-  var sets=ex.sets.map(function(s,i){
-   if(i!==idx)return s;
-   return Object.assign({},s,{reps:parseInt(val)||0});
-  });
-  return Object.assign({},ex,{sets:sets});
- });
- st({data:d});
-};
+// Evitar reconstruir el DOM en blur y perder el siguiente toque en móvil.
+function editLoad(id,idx,key,val){
+ const set=S.data.workouts[S.sel]?.find(e=>e.id===id)?.sets[idx]
+ if(!set)return
+ const v=Number(String(val).replace(',','.'))
+ set[key]=Number.isFinite(v)?Math.max(0,key==='reps'?Math.floor(v):round(v)):0
+ sv(S.data)
+ if(set.done)render()
+}
+window.updateSetW=(id,i,v)=>editLoad(id,i,'weight',v)
+window.updateSetR=(id,i,v)=>editLoad(id,i,'reps',v)
 // Aplica la sugerencia inteligente al set (peso + reps)
 window.applySuggestion=function(exId,idx,w,r){
  var d=cd();
@@ -271,8 +259,7 @@ window.applyT=function(tId){
  var skipped=0;
  t.exercises.forEach(function(e){
   if(existNames.indexOf(e.name)>=0){skipped++;return;}
-  var _ls=getLastSets(e.name,d.workouts);
-  var _initSets=_ls?_ls.map(function(s){return{weight:s.weight||0,reps:s.reps||0,done:false};}):[];
+  var _initSets=initialSets(e);
   d.workouts[S.sel].push({id:uid(),name:e.name,muscle:e.muscle||'',dbId:e.dbId||'',sets:_initSets});
  });
  st({data:d,modal:null});

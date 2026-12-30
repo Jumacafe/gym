@@ -88,8 +88,7 @@ window.pickEx=function(dbId,name,muscle){
   }
   var d=cd();
   d.workouts[S.sel]=d.workouts[S.sel]||[];
-  var _ls=getLastSets(name,S.data.workouts);
-  var _initSets=_ls?_ls.map(function(s){return{weight:s.weight||0,reps:s.reps||0,done:false};}):[];
+  var _initSets=initialSets({name,muscle});
   var ex={id:uid(),name:name,muscle:muscle,dbId:dbId,sets:_initSets};
   d.workouts[S.sel].push(ex);
   sv(d);S.data=d;

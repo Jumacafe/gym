@@ -18,9 +18,7 @@ function rConfig(){
  } else {
   notifStatus='<div style="background:#1a1a1a;border-radius:8px;padding:10px;font-size:12px;color:#555;text-align:center;margin-top:8px">Activa el switch para recibir recordatorios</div>';
  }
- var restC=settings.restCompound||180;
- var restI=settings.restIso||90;
- return '<div class="stitle">Configuracion</div>'+
+ return ''+
   '<div class="ct" style="color:#FF3B3B;margin-bottom:6px;font-size:11px">RECORDATORIOS</div>'+
   '<div class="card" style="margin-bottom:14px">'+
   '<div class="rem-row">'+
@@ -51,20 +49,6 @@ function rConfig(){
    :'La pantalla se mantiene encendida mientras estás en la pestaña Entreno. Si minimizás la app, se libera automáticamente.')+
   '</div>'+
   '</div>'+
-  '<div class="ct" style="color:#FF3B3B;margin-bottom:6px;font-size:11px">TIMER DE DESCANSO</div>'+
-  '<div class="card" style="margin-bottom:14px">'+
-  '<div style="margin-bottom:12px">'+
-  '<div class="il">Ejercicios compuestos (seg)</div>'+
-  '<div style="display:flex;align-items:center;gap:10px">'+
-  '<input class="si" type="number" inputmode="numeric" min="30" max="600" id="cfg-rest-c" value="'+restC+'" style="font-size:22px;padding:10px;flex:1"/>'+
-  '<div style="font-size:11px;color:#555;flex:1">Sentadilla, Banca, Peso Muerto</div></div></div>'+
-  '<div style="margin-bottom:14px">'+
-  '<div class="il">Ejercicios aislados (seg)</div>'+
-  '<div style="display:flex;align-items:center;gap:10px">'+
-  '<input class="si" type="number" inputmode="numeric" min="30" max="600" id="cfg-rest-i" value="'+restI+'" style="font-size:22px;padding:10px;flex:1"/>'+
-  '<div style="font-size:11px;color:#555;flex:1">Curl, extensiones, cables</div></div></div>'+
-  '<button class="bp bf" onclick="saveRestConfig()">Guardar Tiempos</button>'+
-  '</div>'+
   '<div class="ct" style="color:#FF3B3B;margin-bottom:6px;font-size:11px">DATOS</div>'+
   '<div class="card" style="margin-bottom:14px">'+
   '<div style="font-size:11px;color:#555;margin-bottom:12px;line-height:1.5">Exporta tus datos para copia de seguridad. Puedes importarlos en otro dispositivo.</div>'+
@@ -75,6 +59,7 @@ function rConfig(){
   '<button class="bas" style="color:#FF3B3B;border-color:#3a1212" onclick="confirmReset()">Borrar todos los datos</button>'+
   '</div>'+
   (function(){
+   if(GOOGLE_CLIENT_ID.startsWith('REEMPLAZAR'))return '';
    var auth=S.data.googleAuth;
    var connected=auth&&auth.connected;
    var lastBk=S.data.lastBackupDate;
